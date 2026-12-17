@@ -1,0 +1,6 @@
+numpy==2.2.6
+pillow==11.3.0
+imageio-ffmpeg==0.6.0
+mutagen==1.47.0
+beautifulsoup4==4.15.0
+pyyaml==6.0.5

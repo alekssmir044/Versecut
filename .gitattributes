@@ -1,0 +1,7 @@
+* text=auto
+*.command text eol=lf
+*.py text eol=lf
+*.lock text eol=lf
+*.ttf binary
+*.png binary
+fonts/*-LICENSE.txt -text -whitespace

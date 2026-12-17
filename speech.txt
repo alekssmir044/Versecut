@@ -1,0 +1,5 @@
+-r requirements.txt
+openai-whisper==20250625
+torch==2.7.1
+numba==0.61.2
+tiktoken==0.11.0

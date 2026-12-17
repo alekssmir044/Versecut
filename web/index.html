@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versecut — Lyric Studio</title><link rel="icon" href="icon.svg"><link href="style.css" rel="stylesheet">
+<script defer src="app.js"></script><script defer src="import.js"></script></head>
+<body>
+<header><div class="brand"><img src="icon.svg" alt="" width="32" height="32">Versecut</div>
+<div class="local"><span class="dot"></span> <span id="connection">Локальная студия</span></div>
+<div class="push"></div>
+<button id="help" class="icon" aria-label="Как пользоваться" title="Как пользоваться" data-i="help"></button>
+<button id="config" class="secondary" data-i="sliders" title="Настройки распознавания"><span>Распознавание</span></button>
+<button id="export" class="primary" data-i="up"><span>Экспорт</span></button>
+</header>
+<main>
+<aside class="queue">
+ <div class="sectionTitle"><h2>Треки <span class="badge" id="total">0</span></h2>
+ <div class="push"></div><button class="icon" id="scan" title="Обновить очередь" aria-label="Обновить очередь" data-i="refresh"></button>
+ <button class="icon" id="openIn" title="Открыть Inbox" aria-label="Открыть папку Inbox" data-i="folder"></button></div>
+ <div class="addrow"><button class="drop" id="add" data-i="plus">Добавить файлы</button>
+ <input hidden id="files" type="file" multiple accept=".mp3,.wav,.flac,.m4a,.aif,.aiff,.ogg,.opus,.aac,.webm,.mp4,.srt,.vtt,.lrc,.txt,.json"></div>
+ <div class="queueActions">
+  <button id="findSong" class="secondary" data-i="search" aria-label="Найти трек" title="Найти трек по названию и исполнителю">Найти трек</button>
+  <div class="autoRow">
+   <label title="После добавления файлов найти слова, сверить с вокалом и собрать MP4 для всей очереди">
+    <input type="checkbox" id="autoQueue" checked aria-label="Автосборка MP4"><span>Автосборка MP4</span>
+   </label>
+   <button id="runQueue" class="icon" data-i="play" title="Собрать всю очередь сейчас" aria-label="Собрать всю очередь сейчас"></button>
+  </div>
+ </div>
+ <div id="jamendoResult" hidden role="status">
+  <strong id="jamendoName"></strong>
+  <span id="jamendoMessage"></span>
+  <div id="jamendoFiles" hidden>
+   <a class="primary" href="jamendo/mp4" download>Скачать MP4</a>
+   <button class="icon" id="jamendoFolder" data-i="folder" title="Открыть папку видео" aria-label="Открыть папку видео"></button>
+   <div><a id="jamendoPage" rel="noopener noreferrer" target="_blank">Jamendo</a> · <a id="jamendoLicense" rel="noopener noreferrer" target="_blank"></a></div>
+  </div>
+ </div>
+ <div id="tracks"></div>
+ <section class="bottom">
+ <div id="progress" hidden><div class="row"><b id="progCount"></b><div class="push"></div><button class="icon" id="stop" aria-label="Остановить очередь" title="Остановить" data-i="stop"></button></div>
+ <div class="meter"><div></div></div><div class="muted" id="progLabel"></div></div>
+ <p id="queueHint">Для пакетной обработки перенесите сюда аудио и субтитры или добавьте их в Inbox.</p>
+ <button id="out" data-i="folder" class="secondary wide">Папка результатов</button>
+ <button class="wide plain" id="quit" data-i="power">Закрыть студию</button>
+ </section>
+</aside>
+<section class="workspace">
+ <div class="mediaHead"><div class="trackHead"><h1 id="song">Versecut</h1><span id="demo" class="tag">ДЕМО</span>
+ <button id="meta" class="icon" data-i="pencil" aria-label="Изменить название и темп" title="Название и темп"></button></div>
+ <div id="artist" class="muted"></div></div>
+ <div class="viewer" id="viewer"><canvas width="1920" height="1080" id="video" aria-label="Предпросмотр видеоряда"></canvas>
+ <div id="wait" hidden><span></span><strong>Чтение аудио</strong></div></div>
+ <audio id="source" preload="metadata"></audio>
+ <div class="waveBox"><canvas id="wave" role="slider" tabindex="0" aria-label="Позиция воспроизведения" aria-valuemin="0"></canvas>
+ <div class="timeScale" id="scale"></div></div>
+ <div class="transport">
+ <div class="counter"><strong id="pos">0:00</strong><span>/</span><span id="dur">0:00</span></div>
+ <div class="row controls"><button id="prev" data-i="prev" class="icon" title="Назад на 5 с" aria-label="Назад на 5 секунд"></button>
+ <button class="round" id="play" aria-label="Воспроизведение" title="Пробел" data-i="play"></button>
+ <button id="next" data-i="next" class="icon" title="Вперёд на 5 с" aria-label="Вперёд на 5 секунд"></button></div>
+ <div class="row extra"><button class="icon" id="sound" data-i="sound" aria-label="Выключить звук" title="Звук"></button>
+ <select id="speed" title="Скорость предпросмотра" aria-label="Скорость предпросмотра"><option value=".5">0.5×</option><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option></select>
+ <button id="full" data-i="full" class="icon" title="На весь экран" aria-label="На весь экран"></button></div>
+ </div>
+ <div class="summary"><span id="dimensions" data-i="frame">1920 × 1080</span><span id="fps">24 FPS</span><span id="bpm" data-i="tempo">110 BPM</span><div class="push"></div><button class="ghost" id="download" data-i="down" hidden>Скачать MP4</button></div>
+ <div class="foot"><span id="footText"></span><div class="push"></div><button class="plain" id="shortcuts" title="Сочетания клавиш" data-i="keys">Клавиши</button></div>
+</section>
+<aside class="inspector">
+ <div class="tabs"><button class="selected" id="textTab" data-i="lines">Текст</button><button id="styleTab" data-i="palette">Оформление</button></div>
+ <div id="textPane" class="pane">
+ <div class="row tools"><button id="flags" data-i="flag" class="flag"></button>
+ <div class="push"></div>
+ <button class="ghost" id="lyricsImport" title="Импорт текста" aria-label="Импорт текста" data-i="search"><span>Импорт</span></button>
+ <button class="icon" title="Вернуть предыдущую правку" aria-label="Вернуть предыдущую правку" id="undo" data-i="undo"></button>
+ <button class="icon" title="Новая фраза" aria-label="Новая фраза" id="newCue" data-i="plus"></button>
+ <button class="icon" title="Файлы разметки" aria-label="Файлы разметки" id="saveAs" data-i="down"></button></div>
+ <div id="lyrics"></div>
+ <div class="offset"><span>Сдвиг текста</span><div class="push"></div><button id="earlier" class="icon" data-i="minus" title="Раньше на 50 мс" aria-label="Раньше на 50 миллисекунд"></button><button id="shift" title="Настроить точное время">0 мс</button><button id="later" data-i="plus" class="icon" title="Позже на 50 мс" aria-label="Позже на 50 миллисекунд"></button></div>
+ </div>
+ <div id="stylePane" class="pane form" hidden>
+ <label>Появление текста<select id="display"><option value="grow">Добавлять по словам</option><option value="word">По одному слову</option><option value="phrase">Целая фраза</option></select></label>
+ <label>Смена фона<select id="inversion"><option value="beat">В ритм трека</option><option value="slow">Через один удар</option><option value="dark">Только чёрный</option><option value="light">Только белый</option></select></label>
+ <label>Шрифт<select id="font"><option value="auto">Bebas Neue + Oswald</option><option value="oswald">Oswald Bold</option></select></label>
+ <label class="check"><input type="checkbox" id="gaps" checked>Название в паузах</label>
+ <div class="rule"></div><h3>Видео</h3>
+ <label>Разрешение<select id="height"><option value="1080">1920 × 1080 · Full HD</option><option value="720">1280 × 720 · HD</option></select></label>
+ <label>Частота кадров<select id="rate"><option value="24">24 кадра/с</option><option value="30">30 кадров/с</option></select></label>
+ <p class="hint">Оформление общее для очереди. Темп и сдвиг текста настраиваются отдельно у каждого трека.</p>
+ <button class="secondary wide" id="resetStyle" data-i="undo">Вернуть исходный стиль</button></div>
+</aside>
+</main>
+<div id="overlay" hidden><div>Отпустите файлы для импорта</div></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="lyricDialog" aria-labelledby="importTitle">
+ <div class="sectionTitle"><h2 id="importTitle">Импорт текста</h2><div class="push"></div>
+  <button class="icon" id="importClose" data-i="x" aria-label="Закрыть импорт"></button></div>
+ <div class="form">
+  <div class="importTrack"><span id="importTrack"></span><span id="importDuration"></span></div>
+  <div class="importModes" role="group" aria-label="Источник текста">
+   <button type="button" data-mode="search" data-i="search">Поиск</button>
+   <button type="button" data-mode="link" data-i="chain">По ссылке</button>
+   <button type="button" data-mode="local" data-i="lines">Текст или файл</button>
+  </div>
+  <div id="importEntry">
+   <form id="importSearch" class="importPanel" autocomplete="off">
+    <div class="row"><label>Исполнитель<input id="lookupArtist" maxlength="200" placeholder="Необязательно"></label>
+     <label>Название песни<input id="lookupTitle" required maxlength="200" placeholder="Название"></label></div>
+    <div class="importBottom"><p>Поиск в LRCLIB. Аудио остаётся на Mac.</p><button type="submit" class="primary" data-i="search">Найти</button></div>
+   </form>
+   <form id="importLink" class="importPanel" hidden autocomplete="off">
+    <label>Ссылка на песню<input type="url" id="lookupUrl" maxlength="4096" placeholder="https://…" required spellcheck="false"></label>
+    <div class="importBottom"><p>Открытая страница песни или прямая ссылка на файл с текстом.</p>
+     <button type="submit" class="primary" data-i="chain">Получить текст</button></div>
+   </form>
+   <div id="importMatches" hidden>
+    <div class="importCaption"><strong>Версии трека</strong><span id="importCount"></span></div>
+    <div id="matchList"></div>
+   </div>
+  </div>
+  <div id="importPreview" class="importPanel" hidden>
+   <div id="localActions" class="row">
+    <button type="button" class="secondary" id="pickText" data-i="folder">Выбрать файл</button>
+    <input type="file" hidden id="localLyrics" accept=".txt,.srt,.vtt,.lrc,text/plain,text/vtt">
+    <span id="importFilename">TXT, LRC, SRT, VTT</span>
+   </div>
+   <div id="selection" class="row" hidden>
+    <button type="button" id="importBack" class="plain" data-i="back">Назад</button>
+    <strong id="selectedVersion"></strong>
+   </div>
+   <label class="importEditor"><span class="importCaption"><span>Текст песни</span><span id="textKind"></span></span>
+    <textarea id="lyricContent" maxlength="500000" spellcheck="false" rows="9" placeholder="Вставьте слова по строкам или перетащите сюда файл"></textarea></label>
+   <p class="warning" id="durationNote" hidden></p>
+   <div class="importBottom">
+    <p id="importExplain"></p><button id="importApply" type="button" class="primary" data-i="check">Применить</button>
+   </div>
+  </div>
+  <div id="importStatus" role="status" aria-live="polite" hidden></div>
+  <p id="importDemo" class="warning" hidden>Демо доступно для просмотра. Добавьте свой трек, чтобы применить текст.</p>
+ </div>
+</dialog>
+<template id="songDialog">
+ <div class="importModes" role="group" aria-label="Где искать трек">
+  <button type="button" id="fromLibrary" aria-pressed="true">Inbox и архив</button>
+  <button type="button" id="fromJamendo" aria-pressed="false">Jamendo</button>
+ </div>
+ <section class="songSection" id="jamendoSetup" hidden>
+  <div class="connectionRow"><strong>Подключение Jamendo</strong><span class="tag">API v3</span></div>
+  <p>В <a href="https://devportal.jamendo.com/" target="_blank" rel="noopener noreferrer">кабинете разработчика ↗</a> зарегистрируйте приложение Versecut и скопируйте его Client ID.</p>
+  <label>Client ID<input id="jamendoKey" type="password" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Client ID приложения"></label>
+  <p>Нужен только Client ID. Versecut проверит его в Jamendo и сохранит на этом Mac отдельно от проектов. Пароль и Client Secret не нужны.</p>
+  <button type="button" id="cancelJamendoChange" class="secondary" hidden>Оставить прежний Client ID</button>
+ </section>
+ <div class="connectionRow" id="jamendoAccount" hidden>
+  <span class="connected"><span class="dot"></span> Подключено</span>
+  <button type="button" class="plain" id="changeJamendo">Сменить ID</button>
+  <button type="button" class="plain" id="forgetJamendo">Отключить</button>
+ </div>
+ <section class="songSection" id="songIdentity">
+  <label>Исполнитель<input id="songArtist" required maxlength="180" placeholder="Исполнитель"></label>
+  <label>Название песни<input id="songTitle" required maxlength="150" placeholder="Название"></label>
+ </section>
+ <section class="songSection" id="libraryOptions">
+  <details id="archiveChoice"><summary>Выбрать запись из National Jukebox</summary><label>Вокальные записи 1900–1922 годов<select id="archiveSong"><option value="">Выберите запись</option></select></label></details>
+  <p>Студия выберет лучшую копию из Inbox или проверит открытый архив Библиотеки Конгресса США. После синхронизации видео появится в Output.</p>
+ </section>
+ <section class="songSection" id="jamendoOptions" hidden>
+  <button type="button" class="secondary" id="browseJamendo">Показать доступные треки</button>
+  <div id="jamendoList" hidden></div>
+  <p>Сначала проверим FLAC, затем MP3. Для видео подходят треки с разрешённым скачиванием и лицензией CC BY или CC0. Исходное аудио удаляется после обработки.</p>
+ </section>
+ <p class="apiNote" id="jamendoTerms" hidden>Пробный режим для некоммерческого использования. <a target="_blank" rel="noopener noreferrer" href="https://devportal.jamendo.com/api_terms_of_use">Условия Jamendo ↗</a></p>
+ <p id="songLoading" role="status" hidden></p>
+</template>
+<dialog id="dialog"><div class="sectionTitle"><h2 id="dialogTitle"></h2><div class="push"></div><button id="close" data-i="x" class="icon" aria-label="Закрыть"></button></div>
+<form id="form" class="form" autocomplete="off"><div id="fields" class="fields"></div>
+<div class="danger" id="error" role="alert"></div><div class="buttons" id="actions"></div></form></dialog>
+</body></html>
