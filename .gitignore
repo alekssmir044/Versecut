@@ -81,7 +81,7 @@ models/
 !/requirements.txt
 !/speech.txt
 !/fonts/*-LICENSE.txt
-!/Б*старт.txt
+!/QUICKSTART.txt
 *.db
 *.sqlite*
 *.zip
